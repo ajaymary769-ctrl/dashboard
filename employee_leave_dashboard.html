@@ -1,0 +1,613 @@
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+  :root{
+    --org:#FF8C42;--orl:#FFF3E8;--orm:#FFE0C0;--ord:#E06820;
+    --glass:rgba(255,255,255,0.72);--glassborder:rgba(255,140,66,0.25);
+    --shadow:0 4px 24px rgba(255,100,30,0.10);
+    --text:#2D1A0E;--textm:#7A4A2A;--textl:#BFA080;
+    --bg:linear-gradient(135deg,#FFF8F0 0%,#FFE8CC 50%,#FFDAB0 100%);
+    --red:#E05050;--green:#3BAA6E;--amber:#D4880A;--blue:#3A7BD5;
+  }
+  body{background:var(--bg);min-height:100vh;color:var(--text)}
+  .page{display:none;min-height:100vh}
+  .page.active{display:flex}
+  #pg-login{align-items:center;justify-content:center;padding:2rem}
+  .login-box{background:var(--glass);backdrop-filter:blur(20px);border:1.5px solid var(--glassborder);border-radius:24px;padding:2.5rem 2rem;width:100%;max-width:380px;box-shadow:var(--shadow)}
+  .logo{width:52px;height:52px;background:var(--org);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:22px;color:#fff;font-weight:700}
+  .login-title{text-align:center;font-size:20px;font-weight:700;color:var(--text);margin-bottom:.25rem}
+  .login-sub{text-align:center;font-size:13px;color:var(--textm);margin-bottom:1.5rem}
+  .tab-row{display:flex;background:var(--orm);border-radius:12px;padding:3px;margin-bottom:1.5rem}
+  .tab-btn{flex:1;padding:.5rem;border:none;background:transparent;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;color:var(--textm);transition:all .2s}
+  .tab-btn.active{background:#fff;color:var(--ord);box-shadow:0 2px 8px rgba(255,100,30,.15)}
+  .field{margin-bottom:1rem}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--textm);margin-bottom:.4rem;letter-spacing:.3px}
+  .field input{width:100%;padding:.65rem .9rem;border:1.5px solid var(--orm);border-radius:10px;background:rgba(255,255,255,.8);font-size:14px;color:var(--text);outline:none;transition:border .2s}
+  .field input:focus{border-color:var(--org)}
+  .login-btn{width:100%;padding:.75rem;background:var(--org);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:.5rem;transition:background .2s}
+  .login-btn:hover{background:var(--ord)}
+  .login-btn.outline{background:transparent;border:1.5px solid var(--org);color:var(--org);margin-top:.5rem}
+  .login-btn.outline:hover{background:var(--orl)}
+  .err{color:var(--red);font-size:12px;margin-top:.5rem;text-align:center}
+  .success-msg{color:var(--green);font-size:12px;margin-top:.5rem;text-align:center}
+
+  /* Forgot password screens */
+  .fp-screen{display:none}
+  .fp-screen.active{display:block}
+  .back-link{display:flex;align-items:center;gap:.4rem;font-size:13px;color:var(--org);cursor:pointer;margin-bottom:1.25rem;font-weight:600}
+  .back-link:hover{color:var(--ord)}
+  .fp-icon{width:52px;height:52px;background:var(--orl);border:2px solid var(--orm);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:22px}
+  .otp-row{display:flex;gap:.5rem;justify-content:center;margin:1rem 0}
+  .otp-input{width:46px;height:52px;text-align:center;font-size:20px;font-weight:700;border:1.5px solid var(--orm);border-radius:10px;background:rgba(255,255,255,.85);color:var(--text);outline:none;transition:border .2s}
+  .otp-input:focus{border-color:var(--org)}
+  .resend-row{text-align:center;font-size:12.5px;color:var(--textm);margin-top:.5rem}
+  .resend-link{color:var(--org);cursor:pointer;font-weight:600}
+  .resend-link:hover{color:var(--ord)}
+  .pwd-strength{height:4px;border-radius:4px;margin-top:.4rem;transition:all .3s}
+  .strength-label{font-size:11px;margin-top:.3rem}
+  .masked-email{color:var(--org);font-weight:600}
+
+  /* MAIN LAYOUT */
+  #pg-emp,#pg-admin{flex-direction:row}
+  .sidebar{width:220px;min-height:100vh;background:var(--glass);backdrop-filter:blur(20px);border-right:1.5px solid var(--glassborder);padding:1.25rem 1rem;display:flex;flex-direction:column;flex-shrink:0}
+  .sb-logo{display:flex;align-items:center;gap:.6rem;margin-bottom:1.75rem;padding:.1rem .3rem}
+  .sb-logomark{width:34px;height:34px;background:var(--org);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
+  .sb-title{font-size:14px;font-weight:700;color:var(--text)}
+  .sb-sub{font-size:11px;color:var(--textm)}
+  .sb-nav{flex:1}
+  .sb-item{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem;border-radius:10px;cursor:pointer;font-size:13.5px;color:var(--textm);margin-bottom:.2rem;transition:all .2s}
+  .sb-item:hover{background:var(--orm);color:var(--text)}
+  .sb-item.active{background:var(--org);color:#fff;font-weight:600}
+  .sb-divider{height:1px;background:var(--glassborder);margin:.75rem 0}
+  .sb-user{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem;border-radius:10px;background:var(--orl);margin-top:.5rem}
+  .sb-avatar{width:30px;height:30px;border-radius:50%;background:var(--org);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+  .sb-uname{font-size:12px;font-weight:600;color:var(--text)}
+  .sb-urole{font-size:11px;color:var(--textm)}
+  .logout-btn{width:100%;margin-top:.5rem;padding:.5rem;background:transparent;border:1.5px solid var(--glassborder);border-radius:8px;font-size:12px;color:var(--textm);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.4rem;transition:all .2s}
+  .logout-btn:hover{background:var(--orm);color:var(--text)}
+  .content{flex:1;overflow-y:auto;padding:1.5rem}
+  .section{display:none}
+  .section.active{display:block}
+  .page-header{margin-bottom:1.5rem}
+  .page-header h1{font-size:20px;font-weight:700;color:var(--text)}
+  .page-header p{font-size:13px;color:var(--textm);margin-top:.25rem}
+  .card{background:var(--glass);backdrop-filter:blur(16px);border:1.5px solid var(--glassborder);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;margin-bottom:1.25rem}
+  .stat-card{background:var(--glass);border:1.5px solid var(--glassborder);border-radius:14px;padding:1rem 1.1rem;box-shadow:var(--shadow)}
+  .stat-val{font-size:26px;font-weight:800;color:var(--ord)}
+  .stat-lbl{font-size:12px;color:var(--textm);margin-top:.2rem}
+  .stat-card.green .stat-val{color:var(--green)}
+  .stat-card.red .stat-val{color:var(--red)}
+  .stat-card.blue .stat-val{color:var(--blue)}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .form-field{display:flex;flex-direction:column;gap:.35rem}
+  .form-field.full{grid-column:1/-1}
+  .form-field label{font-size:12px;font-weight:600;color:var(--textm);letter-spacing:.3px}
+  .form-field select,.form-field input,.form-field textarea{padding:.6rem .85rem;border:1.5px solid var(--orm);border-radius:10px;background:rgba(255,255,255,.85);font-size:13.5px;color:var(--text);outline:none;transition:border .2s;font-family:inherit}
+  .form-field select:focus,.form-field input:focus,.form-field textarea:focus{border-color:var(--org)}
+  .form-field textarea{resize:vertical;min-height:80px}
+  .submit-btn{padding:.7rem 2rem;background:var(--org);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:.5rem;transition:background .2s}
+  .submit-btn:hover{background:var(--ord)}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:.6rem .9rem;font-size:11.5px;font-weight:700;color:var(--textm);letter-spacing:.4px;border-bottom:1.5px solid var(--glassborder)}
+  td{padding:.65rem .9rem;border-bottom:.5px solid var(--glassborder);color:var(--text)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(255,140,66,.04)}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+  .badge.pending{background:#FFF3CD;color:#8A6000}
+  .badge.approved{background:#D6F0E2;color:#1E6E45}
+  .badge.rejected{background:#FCE0E0;color:#8B2020}
+  .holiday-item{display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:.5px solid var(--glassborder)}
+  .holiday-item:last-child{border-bottom:none}
+  .hol-name{font-size:14px;font-weight:600;color:var(--text)}
+  .hol-date{font-size:12.5px;color:var(--textm)}
+  .hol-type{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--orm);color:var(--ord)}
+  .hol-type.optional{background:#E8F4FF;color:#1A5CB3}
+  .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--green);color:#fff;padding:.75rem 1.25rem;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}
+  .toast.err{background:var(--red)}
+  .action-btn{padding:4px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;margin-right:4px;transition:opacity .2s}
+  .action-btn:hover{opacity:.8}
+  .action-btn.approve{background:var(--green);color:#fff}
+  .action-btn.reject{background:var(--red);color:#fff}
+  .empty{text-align:center;padding:2.5rem;color:var(--textl);font-size:14px}
+  .empty i{font-size:36px;display:block;margin-bottom:.5rem}
+  .divider-text{display:flex;align-items:center;gap:.75rem;margin:.75rem 0;color:var(--textl);font-size:12px}
+  .divider-text::before,.divider-text::after{content:'';flex:1;height:1px;background:var(--glassborder)}
+</style>
+
+<!-- LOGIN PAGE -->
+<div id="pg-login" class="page active">
+  <div class="login-box">
+    <div class="logo">HR</div>
+    <div class="login-title">LeaveTrack Pro</div>
+    <div class="login-sub">Employee Leave Management Portal</div>
+
+    <!-- SCREEN 1: Normal Login -->
+    <div id="fp-login" class="fp-screen active">
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="setLoginTab('emp',this)">Employee Login</button>
+        <button class="tab-btn" onclick="setLoginTab('admin',this)">HR / Admin</button>
+      </div>
+      <div class="field">
+        <label>EMPLOYEE ID</label>
+        <input id="uid" type="text" placeholder="Enter your Employee ID" />
+      </div>
+      <div class="field">
+        <label>PASSWORD</label>
+        <input id="pwd" type="password" placeholder="Enter your password" />
+      </div>
+      <button class="login-btn" onclick="doLogin()">Sign In</button>
+      <div id="login-err" class="err"></div>
+      <div class="divider-text">or</div>
+      <button class="login-btn outline" onclick="showFP('fp-step1')">🔑 Forgot Password?</button>
+    </div>
+
+    <!-- SCREEN 2: Enter Employee ID -->
+    <div id="fp-step1" class="fp-screen">
+      <div class="back-link" onclick="showFP('fp-login')">← Back to Login</div>
+      <div class="fp-icon">🔑</div>
+      <div class="login-title" style="margin-bottom:.25rem">Forgot Password</div>
+      <div class="login-sub" style="margin-bottom:1.25rem">Enter your Employee ID to receive a reset OTP</div>
+      <div class="field">
+        <label>EMPLOYEE ID</label>
+        <input id="fp-uid" type="text" placeholder="Enter your Employee ID" />
+      </div>
+      <button class="login-btn" onclick="sendOTP()">Send OTP</button>
+      <div id="fp-step1-err" class="err"></div>
+    </div>
+
+    <!-- SCREEN 3: OTP Verification -->
+    <div id="fp-step2" class="fp-screen">
+      <div class="back-link" onclick="showFP('fp-step1')">← Change Employee ID</div>
+      <div class="fp-icon">📩</div>
+      <div class="login-title" style="margin-bottom:.25rem">Check Your Email</div>
+      <div class="login-sub" style="margin-bottom:.5rem">OTP sent to <span class="masked-email" id="fp-masked-email"></span></div>
+      <div class="otp-row">
+        <input class="otp-input" maxlength="1" id="otp0" oninput="otpMove(this,0)" onkeydown="otpBack(event,0)" />
+        <input class="otp-input" maxlength="1" id="otp1" oninput="otpMove(this,1)" onkeydown="otpBack(event,1)" />
+        <input class="otp-input" maxlength="1" id="otp2" oninput="otpMove(this,2)" onkeydown="otpBack(event,2)" />
+        <input class="otp-input" maxlength="1" id="otp3" oninput="otpMove(this,3)" onkeydown="otpBack(event,3)" />
+        <input class="otp-input" maxlength="1" id="otp4" oninput="otpMove(this,4)" onkeydown="otpBack(event,4)" />
+        <input class="otp-input" maxlength="1" id="otp5" oninput="otpMove(this,5)" onkeydown="otpBack(event,5)" />
+      </div>
+      <div class="resend-row">Didn't get it? <span class="resend-link" onclick="resendOTP()">Resend OTP</span></div>
+      <button class="login-btn" style="margin-top:1rem" onclick="verifyOTP()">Verify OTP</button>
+      <div id="fp-step2-err" class="err"></div>
+      <div id="fp-step2-ok" class="success-msg"></div>
+    </div>
+
+    <!-- SCREEN 4: New Password -->
+    <div id="fp-step3" class="fp-screen">
+      <div class="fp-icon">🔒</div>
+      <div class="login-title" style="margin-bottom:.25rem">Set New Password</div>
+      <div class="login-sub" style="margin-bottom:1.25rem">Choose a strong password for your account</div>
+      <div class="field">
+        <label>NEW PASSWORD</label>
+        <input id="fp-newpwd" type="password" placeholder="Enter new password" oninput="checkStrength(this.value)" />
+        <div class="pwd-strength" id="strength-bar" style="background:var(--orm);width:0%"></div>
+        <div class="strength-label" id="strength-label" style="color:var(--textl)"></div>
+      </div>
+      <div class="field">
+        <label>CONFIRM PASSWORD</label>
+        <input id="fp-confirmpwd" type="password" placeholder="Re-enter new password" />
+      </div>
+      <button class="login-btn" onclick="resetPassword()">Reset Password</button>
+      <div id="fp-step3-err" class="err"></div>
+    </div>
+
+    <!-- SCREEN 5: Success -->
+    <div id="fp-step4" class="fp-screen">
+      <div style="text-align:center;padding:1rem 0">
+        <div style="font-size:52px;margin-bottom:1rem">✅</div>
+        <div class="login-title" style="margin-bottom:.5rem">Password Reset!</div>
+        <div class="login-sub" style="margin-bottom:1.5rem">Your password has been updated successfully. You can now sign in with your new password.</div>
+        <button class="login-btn" onclick="showFP('fp-login')">Back to Login</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- EMPLOYEE PAGE -->
+<div id="pg-emp" class="page">
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logomark">HR</div>
+      <div><div class="sb-title">LeaveTrack</div><div class="sb-sub">Employee Portal</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-item active" onclick="showSection('emp','dashboard',this)"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+      <div class="sb-item" onclick="showSection('emp','apply',this)"><i class="ti ti-calendar-plus"></i> Apply Leave</div>
+      <div class="sb-item" onclick="showSection('emp','history',this)"><i class="ti ti-history"></i> Leave History</div>
+      <div class="sb-item" onclick="showSection('emp','holidays',this)"><i class="ti ti-calendar-event"></i> Govt. Holidays</div>
+    </nav>
+    <div class="sb-divider"></div>
+    <div class="sb-user">
+      <div class="sb-avatar" id="emp-avatar">JK</div>
+      <div><div class="sb-uname" id="emp-name">Employee</div><div class="sb-urole">Staff</div></div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout"></i> Sign Out</button>
+  </div>
+  <div class="content">
+    <div id="s-emp-dashboard" class="section active">
+      <div class="page-header"><h1>Good Morning, <span id="emp-greet">Employee</span>!</h1><p>Here's your leave summary for 2025</p></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-val">24</div><div class="stat-lbl">Total Leave Days</div></div>
+        <div class="stat-card green"><div class="stat-val" id="dash-avail">24</div><div class="stat-lbl">Available Balance</div></div>
+        <div class="stat-card red"><div class="stat-val" id="dash-taken">0</div><div class="stat-lbl">Days Taken</div></div>
+        <div class="stat-card blue"><div class="stat-val" id="dash-pending">0</div><div class="stat-lbl">Pending Approvals</div></div>
+      </div>
+      <div class="card">
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:1rem">Recent Leave Activity</div>
+        <div id="recent-activity"><div class="empty"><i class="ti ti-calendar-off"></i>No leave applications yet</div></div>
+      </div>
+      <div class="card">
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:.75rem">Upcoming Holidays</div>
+        <div id="upcoming-hols"></div>
+      </div>
+    </div>
+    <div id="s-emp-apply" class="section">
+      <div class="page-header"><h1>Apply for Leave</h1><p>Fill in the details to submit your leave request</p></div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-field"><label>LEAVE TYPE</label>
+            <select id="leave-type">
+              <option value="">-- Select Leave Type --</option>
+              <option>Casual Leave (CL)</option><option>Sick Leave (SL)</option>
+              <option>Earned Leave (EL)</option><option>Maternity Leave (ML)</option>
+              <option>Paternity Leave (PL)</option><option>Compensatory Off (CO)</option>
+              <option>Loss of Pay (LOP)</option><option>Emergency Leave</option>
+              <option>Work From Home (WFH)</option>
+            </select>
+          </div>
+          <div class="form-field"><label>HALF DAY / FULL DAY</label>
+            <select id="leave-duration"><option>Full Day</option><option>First Half</option><option>Second Half</option></select>
+          </div>
+          <div class="form-field"><label>FROM DATE</label><input type="date" id="leave-from" /></div>
+          <div class="form-field"><label>TO DATE</label><input type="date" id="leave-to" /></div>
+          <div class="form-field"><label>CONTACT DURING LEAVE</label><input type="text" placeholder="Phone or email" id="leave-contact" /></div>
+          <div class="form-field"><label>HANDOVER TO</label><input type="text" placeholder="Colleague name / EMP ID" id="leave-handover" /></div>
+          <div class="form-field full"><label>REASON FOR LEAVE</label><textarea id="leave-reason" placeholder="Briefly describe the reason..."></textarea></div>
+        </div>
+        <button class="submit-btn" onclick="submitLeave()">Submit Application</button>
+      </div>
+    </div>
+    <div id="s-emp-history" class="section">
+      <div class="page-header"><h1>Leave History</h1><p>All your leave applications and their status</p></div>
+      <div class="card">
+        <div class="table-wrap">
+          <table><thead><tr><th>#</th><th>TYPE</th><th>FROM</th><th>TO</th><th>DAYS</th><th>REASON</th><th>STATUS</th></tr></thead>
+          <tbody id="history-body"><tr><td colspan="7"><div class="empty"><i class="ti ti-clipboard-off"></i>No leave records found</div></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div id="s-emp-holidays" class="section">
+      <div class="page-header"><h1>Government Holidays 2025</h1><p>Official public and optional holidays</p></div>
+      <div class="card" id="hols-card"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="pg-admin" class="page">
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logomark" style="background:#7A4A2A">HR</div>
+      <div><div class="sb-title">LeaveTrack</div><div class="sb-sub">HR Admin Panel</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-item active" onclick="showSection('admin','dashboard',this)"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+      <div class="sb-item" onclick="showSection('admin','approvals',this)"><i class="ti ti-checks"></i> Leave Approvals</div>
+      <div class="sb-item" onclick="showSection('admin','allleaves',this)"><i class="ti ti-table"></i> All Leaves</div>
+    </nav>
+    <div class="sb-divider"></div>
+    <div class="sb-user">
+      <div class="sb-avatar" style="background:#7A4A2A">HR</div>
+      <div><div class="sb-uname">HR Admin</div><div class="sb-urole">Human Resources</div></div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout"></i> Sign Out</button>
+  </div>
+  <div class="content">
+    <div id="s-admin-dashboard" class="section active">
+      <div class="page-header"><h1>HR Dashboard</h1><p>Leave management overview</p></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-val" id="adm-total">0</div><div class="stat-lbl">Total Applications</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--amber)" id="adm-pending">0</div><div class="stat-lbl">Pending Review</div></div>
+        <div class="stat-card green"><div class="stat-val" id="adm-approved">0</div><div class="stat-lbl">Approved</div></div>
+        <div class="stat-card red"><div class="stat-val" id="adm-rejected">0</div><div class="stat-lbl">Rejected</div></div>
+      </div>
+      <div class="card">
+        <div style="font-size:15px;font-weight:700;margin-bottom:1rem">Pending Approvals Quick View</div>
+        <div id="adm-quick"><div class="empty"><i class="ti ti-mood-happy"></i>No pending leaves!</div></div>
+      </div>
+    </div>
+    <div id="s-admin-approvals" class="section">
+      <div class="page-header"><h1>Leave Approvals</h1><p>Review and approve or reject requests</p></div>
+      <div class="card">
+        <div class="table-wrap">
+          <table><thead><tr><th>EMP ID</th><th>NAME</th><th>TYPE</th><th>FROM</th><th>TO</th><th>DAYS</th><th>REASON</th><th>STATUS</th><th>ACTION</th></tr></thead>
+          <tbody id="approval-body"><tr><td colspan="9"><div class="empty"><i class="ti ti-mood-happy"></i>No applications!</div></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div id="s-admin-allleaves" class="section">
+      <div class="page-header"><h1>All Leave Records</h1><p>Complete history across all employees</p></div>
+      <div class="card">
+        <div class="table-wrap">
+          <table><thead><tr><th>EMP ID</th><th>NAME</th><th>TYPE</th><th>FROM</th><th>TO</th><th>DAYS</th><th>STATUS</th></tr></thead>
+          <tbody id="all-leaves-body"><tr><td colspan="7"><div class="empty"><i class="ti ti-database-off"></i>No records</div></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+
+<script>
+const USERS={
+  EMP001:{pass:'pass123',name:'Janani K',initials:'JK',role:'emp',email:'j*****k@company.com'},
+  EMP002:{pass:'hello456',name:'Arjun R',initials:'AR',role:'emp',email:'a*****r@company.com'},
+  ADMIN:{pass:'admin2025',name:'HR Admin',initials:'HR',role:'admin',email:'h*****r@company.com'}
+};
+const HOLIDAYS=[
+  {name:"New Year's Day",date:'Jan 1, 2025',type:'Public'},
+  {name:'Pongal',date:'Jan 14, 2025',type:'Public'},
+  {name:'Republic Day',date:'Jan 26, 2025',type:'Public'},
+  {name:'Holi',date:'Mar 14, 2025',type:'Optional'},
+  {name:'Eid ul-Fitr',date:'Mar 31, 2025',type:'Public'},
+  {name:'Tamil New Year',date:'Apr 14, 2025',type:'Public'},
+  {name:'Good Friday',date:'Apr 18, 2025',type:'Public'},
+  {name:'Labour Day',date:'May 1, 2025',type:'Public'},
+  {name:'Independence Day',date:'Aug 15, 2025',type:'Public'},
+  {name:'Janmashtami',date:'Aug 16, 2025',type:'Optional'},
+  {name:'Gandhi Jayanti',date:'Oct 2, 2025',type:'Public'},
+  {name:'Dussehra',date:'Oct 2, 2025',type:'Public'},
+  {name:'Diwali',date:'Oct 20, 2025',type:'Public'},
+  {name:'Diwali Holiday',date:'Oct 21, 2025',type:'Public'},
+  {name:'Bhai Dooj',date:'Oct 23, 2025',type:'Optional'},
+  {name:'Christmas Day',date:'Dec 25, 2025',type:'Public'},
+];
+
+let loginMode='emp',currentUser=null,leaveDB=[],leaveCounter=1;
+let fpUID='',fpOTP='',fpTimer=null;
+
+// ---- FORGOT PASSWORD ----
+function showFP(screenId){
+  document.querySelectorAll('.fp-screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  // clear errors
+  ['fp-step1-err','fp-step2-err','fp-step3-err','login-err'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.textContent='';
+  });
+}
+
+function sendOTP(){
+  const uid=document.getElementById('fp-uid').value.trim().toUpperCase();
+  const errEl=document.getElementById('fp-step1-err');
+  if(!uid){errEl.textContent='Please enter your Employee ID';return;}
+  if(!USERS[uid]){errEl.textContent='Employee ID not found';return;}
+  fpUID=uid;
+  fpOTP=String(Math.floor(100000+Math.random()*900000));
+  console.log('OTP (demo):', fpOTP); // In production, send via email
+  document.getElementById('fp-masked-email').textContent=USERS[uid].email;
+  [0,1,2,3,4,5].forEach(i=>document.getElementById('otp'+i).value='');
+  showFP('fp-step2');
+  showToast('OTP sent! (Check console for demo OTP)');
+  document.getElementById('otp0').focus();
+}
+
+function resendOTP(){
+  fpOTP=String(Math.floor(100000+Math.random()*900000));
+  console.log('New OTP (demo):', fpOTP);
+  [0,1,2,3,4,5].forEach(i=>document.getElementById('otp'+i).value='');
+  document.getElementById('fp-step2-ok').textContent='OTP resent successfully!';
+  document.getElementById('fp-step2-err').textContent='';
+  setTimeout(()=>document.getElementById('fp-step2-ok').textContent='',3000);
+  document.getElementById('otp0').focus();
+}
+
+function otpMove(el,idx){
+  el.value=el.value.replace(/\D/g,'');
+  if(el.value&&idx<5)document.getElementById('otp'+(idx+1)).focus();
+  // auto verify when all filled
+  const all=[0,1,2,3,4,5].map(i=>document.getElementById('otp'+i).value).join('');
+  if(all.length===6)verifyOTP();
+}
+
+function otpBack(e,idx){
+  if(e.key==='Backspace'&&!e.target.value&&idx>0){
+    document.getElementById('otp'+(idx-1)).focus();
+  }
+}
+
+function verifyOTP(){
+  const entered=[0,1,2,3,4,5].map(i=>document.getElementById('otp'+i).value).join('');
+  const errEl=document.getElementById('fp-step2-err');
+  if(entered.length<6){errEl.textContent='Please enter all 6 digits';return;}
+  if(entered!==fpOTP){
+    errEl.textContent='Incorrect OTP. Please try again.';
+    [0,1,2,3,4,5].forEach(i=>document.getElementById('otp'+i).value='');
+    document.getElementById('otp0').focus();
+    return;
+  }
+  document.getElementById('fp-newpwd').value='';
+  document.getElementById('fp-confirmpwd').value='';
+  document.getElementById('strength-bar').style.width='0%';
+  document.getElementById('strength-label').textContent='';
+  showFP('fp-step3');
+}
+
+function checkStrength(val){
+  const bar=document.getElementById('strength-bar');
+  const lbl=document.getElementById('strength-label');
+  if(!val){bar.style.width='0%';lbl.textContent='';return;}
+  let score=0;
+  if(val.length>=8)score++;
+  if(/[A-Z]/.test(val))score++;
+  if(/[0-9]/.test(val))score++;
+  if(/[^A-Za-z0-9]/.test(val))score++;
+  const levels=[
+    {w:'25%',c:'var(--red)',t:'Weak'},
+    {w:'50%',c:'var(--amber)',t:'Fair'},
+    {w:'75%',c:'var(--blue)',t:'Good'},
+    {w:'100%',c:'var(--green)',t:'Strong'}
+  ];
+  const l=levels[Math.min(score-1,3)];
+  bar.style.width=l.w;bar.style.background=l.c;
+  lbl.style.color=l.c;lbl.textContent=l.t;
+}
+
+function resetPassword(){
+  const newpwd=document.getElementById('fp-newpwd').value;
+  const confirm=document.getElementById('fp-confirmpwd').value;
+  const errEl=document.getElementById('fp-step3-err');
+  if(!newpwd||newpwd.length<6){errEl.textContent='Password must be at least 6 characters';return;}
+  if(newpwd!==confirm){errEl.textContent='Passwords do not match';return;}
+  // Update password in USERS object
+  USERS[fpUID].pass=newpwd;
+  showFP('fp-step4');
+}
+
+// ---- LOGIN ----
+function setLoginTab(mode,btn){
+  loginMode=mode;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('uid').value='';
+  document.getElementById('pwd').value='';
+  document.getElementById('login-err').textContent='';
+}
+
+function doLogin(){
+  const uid=document.getElementById('uid').value.trim().toUpperCase();
+  const pwd=document.getElementById('pwd').value;
+  const u=USERS[uid];
+  if(!u||u.pass!==pwd){document.getElementById('login-err').textContent='Invalid Employee ID or Password';return;}
+  if(loginMode==='emp'&&u.role!=='emp'){document.getElementById('login-err').textContent='Please use HR Admin tab';return;}
+  if(loginMode==='admin'&&u.role!=='admin'){document.getElementById('login-err').textContent='Please use Employee Login tab';return;}
+  currentUser={id:uid,...u};
+  document.getElementById('login-err').textContent='';
+  if(u.role==='emp')loadEmpDashboard();else loadAdminDashboard();
+}
+
+function loadEmpDashboard(){
+  showPage('pg-emp');
+  document.getElementById('emp-name').textContent=currentUser.name;
+  document.getElementById('emp-avatar').textContent=currentUser.initials;
+  document.getElementById('emp-greet').textContent=currentUser.name.split(' ')[0];
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('leave-from').value=today;
+  document.getElementById('leave-to').value=today;
+  renderHolidays();updateEmpDash();
+}
+function loadAdminDashboard(){showPage('pg-admin');renderAdminDash();}
+
+function doLogout(){
+  currentUser=null;showPage('pg-login');
+  showFP('fp-login');
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('#pg-emp .section, #pg-admin .section').forEach((s,i)=>{if(i===0||i===4)s.classList.add('active');});
+  document.querySelectorAll('.sb-item').forEach((s,i)=>s.classList.toggle('active',i===0||i===4));
+}
+
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function showSection(portal,sec,el){
+  document.querySelectorAll('#pg-'+portal+' .section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+portal+'-'+sec).classList.add('active');
+  document.querySelectorAll('#pg-'+portal+' .sb-item').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  if(portal==='admin')renderAdminDash();
+  if(portal==='emp'&&sec==='dashboard')updateEmpDash();
+  if(portal==='emp'&&sec==='history')renderHistory();
+  if(portal==='admin'&&sec==='approvals')renderApprovals();
+  if(portal==='admin'&&sec==='allleaves')renderAllLeaves();
+}
+
+function daysBetween(a,b){return Math.max(1,Math.round((new Date(b)-new Date(a))/86400000)+1);}
+
+function submitLeave(){
+  const type=document.getElementById('leave-type').value;
+  const dur=document.getElementById('leave-duration').value;
+  const from=document.getElementById('leave-from').value;
+  const to=document.getElementById('leave-to').value;
+  const reason=document.getElementById('leave-reason').value.trim();
+  if(!type){showToast('Please select leave type','err');return;}
+  if(!from||!to){showToast('Please select dates','err');return;}
+  if(new Date(to)<new Date(from)){showToast('End date cannot be before start date','err');return;}
+  if(!reason){showToast('Please enter a reason','err');return;}
+  const days=dur==='Full Day'?daysBetween(from,to):0.5;
+  leaveDB.push({id:'LV'+String(leaveCounter++).padStart(3,'0'),empId:currentUser.id,empName:currentUser.name,type,dur,from,to,days,reason,status:'Pending',appliedOn:new Date().toLocaleDateString('en-IN')});
+  document.getElementById('leave-type').value='';
+  document.getElementById('leave-reason').value='';
+  showToast('Leave application submitted!');
+  updateEmpDash();
+  document.querySelectorAll('#pg-emp .section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-emp-dashboard').classList.add('active');
+  document.querySelectorAll('#pg-emp .sb-item').forEach((s,i)=>s.classList.toggle('active',i===0));
+}
+
+function updateEmpDash(){
+  const myLeaves=leaveDB.filter(l=>l.empId===currentUser?.id);
+  const taken=myLeaves.filter(l=>l.status==='Approved').reduce((s,l)=>s+l.days,0);
+  document.getElementById('dash-taken').textContent=taken;
+  document.getElementById('dash-avail').textContent=24-taken;
+  document.getElementById('dash-pending').textContent=myLeaves.filter(l=>l.status==='Pending').length;
+  const recent=myLeaves.slice(-3).reverse();
+  document.getElementById('recent-activity').innerHTML=!recent.length?'<div class="empty"><i class="ti ti-calendar-off"></i>No leave applications yet</div>':
+  '<div class="table-wrap"><table><thead><tr><th>TYPE</th><th>FROM</th><th>TO</th><th>DAYS</th><th>STATUS</th></tr></thead><tbody>'+
+  recent.map(l=>`<tr><td>${l.type}</td><td>${l.from}</td><td>${l.to}</td><td>${l.days}</td><td><span class="badge ${l.status.toLowerCase()}">${l.status}</span></td></tr>`).join('')+'</tbody></table></div>';
+  document.getElementById('upcoming-hols').innerHTML=HOLIDAYS.slice(0,4).map(h=>`<div class="holiday-item"><div><div class="hol-name">${h.name}</div><div class="hol-date">${h.date}</div></div><span class="hol-type ${h.type==='Optional'?'optional':''}">${h.type}</span></div>`).join('');
+}
+
+function renderHistory(){
+  const myLeaves=leaveDB.filter(l=>l.empId===currentUser?.id);
+  document.getElementById('history-body').innerHTML=!myLeaves.length?'<tr><td colspan="7"><div class="empty"><i class="ti ti-clipboard-off"></i>No leave records found</div></td></tr>':
+  myLeaves.map((l,i)=>`<tr><td>${i+1}</td><td>${l.type}</td><td>${l.from}</td><td>${l.to}</td><td>${l.days}</td><td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.reason}</td><td><span class="badge ${l.status.toLowerCase()}">${l.status}</span></td></tr>`).join('');
+}
+
+function renderHolidays(){
+  document.getElementById('hols-card').innerHTML=HOLIDAYS.map(h=>`<div class="holiday-item"><div><div class="hol-name">${h.name}</div><div class="hol-date">${h.date}</div></div><span class="hol-type ${h.type==='Optional'?'optional':''}">${h.type}</span></div>`).join('');
+}
+
+function renderAdminDash(){
+  document.getElementById('adm-total').textContent=leaveDB.length;
+  document.getElementById('adm-pending').textContent=leaveDB.filter(l=>l.status==='Pending').length;
+  document.getElementById('adm-approved').textContent=leaveDB.filter(l=>l.status==='Approved').length;
+  document.getElementById('adm-rejected').textContent=leaveDB.filter(l=>l.status==='Rejected').length;
+  const pendLeaves=leaveDB.filter(l=>l.status==='Pending').slice(0,5);
+  document.getElementById('adm-quick').innerHTML=!pendLeaves.length?'<div class="empty"><i class="ti ti-mood-happy"></i>No pending leaves!</div>':
+  '<div class="table-wrap"><table><thead><tr><th>EMP</th><th>TYPE</th><th>FROM</th><th>DAYS</th><th>ACTION</th></tr></thead><tbody>'+
+  pendLeaves.map(l=>`<tr><td>${l.empName}</td><td>${l.type}</td><td>${l.from}</td><td>${l.days}</td><td><button class="action-btn approve" onclick="approveLeave('${l.id}',true)">Approve</button><button class="action-btn reject" onclick="approveLeave('${l.id}',false)">Reject</button></td></tr>`).join('')+'</tbody></table></div>';
+}
+
+function renderApprovals(){
+  document.getElementById('approval-body').innerHTML=!leaveDB.length?'<tr><td colspan="9"><div class="empty"><i class="ti ti-mood-happy"></i>No applications!</div></td></tr>':
+  leaveDB.map(l=>`<tr><td>${l.empId}</td><td>${l.empName}</td><td>${l.type}</td><td>${l.from}</td><td>${l.to}</td><td>${l.days}</td><td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.reason}</td><td><span class="badge ${l.status.toLowerCase()}">${l.status}</span></td><td>${l.status==='Pending'?`<button class="action-btn approve" onclick="approveLeave('${l.id}',true)">Approve</button><button class="action-btn reject" onclick="approveLeave('${l.id}',false)">Reject</button>`:'—'}</td></tr>`).join('');
+}
+
+function renderAllLeaves(){
+  document.getElementById('all-leaves-body').innerHTML=!leaveDB.length?'<tr><td colspan="7"><div class="empty"><i class="ti ti-database-off"></i>No records</div></td></tr>':
+  leaveDB.map(l=>`<tr><td>${l.empId}</td><td>${l.empName}</td><td>${l.type}</td><td>${l.from}</td><td>${l.to}</td><td>${l.days}</td><td><span class="badge ${l.status.toLowerCase()}">${l.status}</span></td></tr>`).join('');
+}
+
+function approveLeave(id,approve){
+  const l=leaveDB.find(x=>x.id===id);
+  if(l)l.status=approve?'Approved':'Rejected';
+  showToast(approve?'Leave Approved!':'Leave Rejected');
+  renderAdminDash();renderApprovals();renderAllLeaves();
+}
+
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(type==='err'?' err':'');
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+document.getElementById('uid').addEventListener('keypress',e=>{if(e.key==='Enter')document.getElementById('pwd').focus();});
+document.getElementById('pwd').addEventListener('keypress',e=>{if(e.key==='Enter')doLogin();});
+</script>
